@@ -92,6 +92,18 @@ class DashboardApiTest {
     }
 
     @Test
+    void jobsAreFoundByCompanyOrTitle() throws Exception {
+        jobs.deleteAll();
+        jobs.save(Job.found(new FoundJob("Java developer", "Findme Labs", "Pune", "https://example.com/s1", "", "test")));
+        jobs.save(Job.found(new FoundJob("Designer", "Other Co", "Pune", "https://example.com/s2", "", "test")));
+
+        send(get("/api/jobs?q=findme")).andExpect(jsonPath("$.length()").value(1));
+        send(get("/api/jobs?q=design&status=FOUND")).andExpect(jsonPath("$[0].company").value("Other Co"));
+        send(get("/api/jobs?q=design&status=APPLIED")).andExpect(jsonPath("$.length()").value(0));
+        send(get("/api/jobs?q=%25")).andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void aResumePdfBecomesTheMasterResumeAndOtherFilesAreRefused() throws Exception {
         upload("hello".getBytes()).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("this is not a PDF file"));

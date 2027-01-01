@@ -43,6 +43,11 @@ public class JobServiceImpl implements JobService {
         return views(jobs.findTop200ByStatusOrderByScoreDesc(status));
     }
 
+    @Override
+    public List<JobView> search(String text, JobStatus status) {
+        return views(jobs.search(text, status));
+    }
+
     private static List<JobView> views(List<Job> list) {
         return list.stream().map(j -> new JobView(j.getId(), j.getSource(), j.getCompany(),
                 j.getTitle(), j.getLocation(), j.getUrl(), j.getStatus(), j.getScore(), j.getFitReason())).toList();

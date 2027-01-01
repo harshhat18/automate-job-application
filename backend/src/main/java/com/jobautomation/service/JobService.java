@@ -15,4 +15,7 @@ public interface JobService {
 
     /** Jobs in one state, best score first, at most 200. */
     List<JobView> withStatus(JobStatus status);
+
+    /** Jobs whose company or title contains the text, newest first, at most 200. Status may be null. */
+    List<JobView> search(String text, JobStatus status);
 }

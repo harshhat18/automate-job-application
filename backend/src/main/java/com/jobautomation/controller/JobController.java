@@ -38,9 +38,12 @@ public class JobController {
         this.scoreRequests = scoreRequests;
     }
 
-    /** Newest jobs, or with ?status=SHORTLISTED the best ones first. */
+    /** Newest jobs, or with ?status=SHORTLISTED the best ones first. ?q= looks in company and title. */
     @GetMapping("/jobs")
-    List<JobView> jobs(@RequestParam(required = false) JobStatus status) {
+    List<JobView> jobs(@RequestParam(required = false) JobStatus status, @RequestParam(required = false) String q) {
+        if (q != null && !q.isBlank()) {
+            return jobs.search(q.strip(), status);
+        }
         return status == null ? jobs.latest() : jobs.withStatus(status);
     }
 
